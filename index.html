@@ -1,0 +1,279 @@
+<!DOCTYPE html><html lang="fr"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>BoiteNoir</title><script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.4/build/qrcode.min.js"></script><style>*{box-sizing:border-box}body{margin:0;font-family:Inter,system-ui,Arial;background:#0f172a}header{background:#0f172a;color:#fff;padding:14px 20px;display:flex;justify-content:space-between;align-items:center}header b{font-size:22px}.btn{background:#2563eb;color:#fff;border:0;padding:11px 16px;border-radius:10px;cursor:pointer;font-weight:700}.btn.green{background:#16a34a}.btn.ghost{background:#e2e8f0;color:#111}.btn.red{background:#dc2626}.btn.purple{background:#7c3aed}.wrap{max-width:1180px;margin:0 auto;padding:18px}.card{background:#fff;border-radius:16px;padding:20px;box-shadow:0 8px 30px rgba(0,0,0,.08);margin-bottom:16px}.grid{display:grid;gap:16px}.g2{grid-template-columns:1fr 1fr}.g3{grid-template-columns:repeat(3,1fr)}.g4{grid-template-columns:repeat(4,1fr)}@media(max-width:800px){.g2,.g3,.g4{grid-template-columns:1fr}}input,select,textarea{width:100%;padding:12px;border:1px solid #cbd5e1;border-radius:10px;margin-top:6px}label{font-size:13px;font-weight:600;color:#334155}h2{margin:0 0 12px}.muted{color:#64748b;font-size:13px}.stat{padding:16px;border-radius:14px;color:#fff}.stat b{font-size:28px;display:block}.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}.tab{padding:10px 16px;border-radius:999px;border:1px solid #cbd5e1;background:#fff;cursor:pointer;font-weight:700}.tab.active{background:#0f172a;color:#fff}table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:10px;border-bottom:1px solid #e2e8f0;text-align:left}img.thumb{width:52px;height:52px;object-fit:cover;border-radius:50%}.badge{padding:4px 10px;border-radius:999px;font-size:12px;font-weight:700}.badge.En{background:#fef9c3}.badge.Approuve{background:#dcfce7}.badge.Rejete{background:#fee2e2}.hidden{display:none!important}.preview{width:130px;height:150px;object-fit:cover;border-radius:12px;border:2px dashed #cbd5e1;background:#f8fafc}.qrbox{text-align:center}.auth{max-width:460px;margin:30px auto}.link{color:#2563eb;cursor:pointer;font-weight:700}@media print{header,.tabs,.no-print{display:none!important}.wrap{max-width:100%}}</style></head><body>
+
+<header><b>BoiteNoir ✈️</b><div id="topbar"><span style="background:#fff;color:#111;padding:8px 12px;border-radius:999px">Non connecté</span></div></header>
+<div class="wrap">
+<div id="authView"><div class="auth card" id="loginCard"><h2>Connexion BoiteNoir</h2><label>Identifiant utilisateur</label><input id="l_identifiant" placeholder="Identifiant" autocomplete="username"><label>Mot de passe</label><input id="l_pass" type="password" placeholder="Mot de passe"><br><br><button class="btn" style="width:100%" onclick="login()">Se connecter →</button><p style="text-align:center"><span class="link" onclick="show('forgotCard')">Mot de passe oublié ?</span></p><p id="l_msg" class="muted"></p></div>
+<div class="auth card hidden" id="forgotCard"><h2>Récupérer le compte partagé</h2><p class="muted">Entre l'identifiant partagé, un code de récupération s'affichera.</p><label>Identifiant utilisateur</label><input id="f_email" placeholder="Identifiant"><br><br><button class="btn" style="width:100%" onclick="forgot()">Obtenir le code</button><p id="f_msg"></p><div id="resetBox" class="hidden"><label>Nouveau mot de passe</label><input id="f_new" type="password" placeholder="Nouveau mot de passe"><br><br><button class="btn green" style="width:100%" onclick="resetPass()">Réinitialiser</button></div><p style="text-align:center"><span class="link" onclick="show('loginCard')">← Retour</span></p></div></div>
+
+<div id="dashView" class="hidden">
+<div class="tabs no-print"><button class="tab active" onclick="tab('overview',this)">📊 Tableau de bord</button><button class="tab" onclick="tab('form',this)">📝 Nouveau formulaire Visa</button><button class="tab" onclick="tab('list',this)">📋 Liste des demandes</button><button class="tab" onclick="logout()">🚪 Déconnexion</button><button class="tab" onclick="exportBackup()">⬇️ Sauvegarder données (.json)</button></div>
+<div id="tab-overview"><p class="muted" style="margin:0 0 10px">💾 Base locale : <b>IndexedDB</b> — BoiteNoirDB / visas — grande capacité, photos + QR inclus.</p><div class="grid g4"><div class="stat" style="background:#2563eb"><span>Total demandes</span><b id="s_total">0</b></div><div class="stat" style="background:#f59e0b"><span>En attente</span><b id="s_wait">0</b></div><div class="stat" style="background:#16a34a"><span>Approuvées</span><b id="s_ok">0</b></div><div class="stat" style="background:#dc2626"><span>Rejetées</span><b id="s_no">0</b></div></div><div class="card"><h2>Dernières demandes</h2><div id="recent"></div></div></div>
+<div id="tab-form" class="hidden"><div class="card"><h2>📝 Formulaire de Visa + Photo</h2><form id="visaForm"><div class="grid g3"><div><label>Nom *</label><input name="nom" required></div><div><label>Post-nom</label><input name="postnom"></div><div><label>Prénom *</label><input name="prenom" required></div><div><label>Délivrée par *</label><input name="delivre_par" value="Ambassade de la République Démocratique du Congo en France" required></div><div><label>Durée du visa *</label><select name="duree_visa"><option>1 mois</option><option>3 mois</option><option>6 mois</option><option>12 mois</option></select></div><div><label>Type d'entrée *</label><select name="entree_visa"><option>Entrée Simple</option><option>Entrée Multiple</option></select></div><div><label>Date de Signature *</label><input name="date_signature" type="date" id="date_signature" required></div><div><label>Date d'expiration *</label><input name="date_expiration" type="date" required></div><div><label>Code de Vérification</label><input value="Généré automatiquement" disabled style="background:#f1f5f9"></div></div><br><label>Photo d'identité *</label><br><input type="file" id="photoInput" accept="image/*" onchange="previewPhoto(this)" required><br><br><img id="photoPrev" class="preview"><br><br><button class="btn green" type="submit">💾 Enregistrer + Générer QR Code</button><p id="form_msg"></p></form><div id="qrResult" class="hidden card qrbox"><h3>✅ Demande enregistrée — QR Code généré</h3><img id="qrImg" style="width:220px;height:220px;background:#fff;border:1px solid #e2e8f0;border-radius:8px" alt="QR Code"><canvas id="qrCanvas" style="display:none"></canvas><p id="qrText" class="muted" style="word-break:break-all"></p><button class="btn" onclick="window.print()">🖨️ Imprimer / Exporter en PDF</button> <button class="btn purple" onclick="downloadQR()">⬇️ Télécharger QR</button><p class="muted">📁 Le QR est sauvegardé en image PNG dans :<br><b>PC :</b> Dossier <b>Téléchargements</b><br><b>Mobile :</b> Dossier <b>Download</b></p></div></div></div>
+<div id="tab-list" class="hidden"><div class="card"><h2>📋 Toutes les demandes</h2><input id="search" placeholder="🔍 Rechercher nom, code de vérification..." oninput="renderList()"><br><br><div style="overflow:auto"><table><thead><tr><th>Photo</th><th>Bénéficiaire</th><th>VISA</th><th>Délivrée par</th><th>Signature</th><th>Expiration</th><th>Statut</th><th>Actions</th></tr></thead><tbody id="tbody"></tbody></table></div></div></div>
+</div></div>
+<script>
+const $=id=>document.getElementById(id);
+const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch{return d}};
+const save=(k,v)=>localStorage.setItem(k,JSON.stringify(v));
+/* ===== IndexedDB — BoiteNoir : vraie base locale du navigateur ===== */
+const IDB_NAME='BoiteNoirDB', IDB_STORE='visas';
+let _idbPromise=null;
+function idbOpen(){
+  if(_idbPromise) return _idbPromise;
+  _idbPromise = new Promise((resolve,reject)=>{
+    const req = indexedDB.open(IDB_NAME, 1);
+    req.onupgradeneeded = ()=>{ const db=req.result; if(!db.objectStoreNames.contains(IDB_STORE)) db.createObjectStore(IDB_STORE,{keyPath:'id'}); };
+    req.onsuccess = ()=>resolve(req.result);
+    req.onerror = ()=>reject(req.error);
+  });
+  return _idbPromise;
+}
+function idbTx(mode, fn){
+  return idbOpen().then(db=>new Promise((resolve,reject)=>{
+    const tx=db.transaction(IDB_STORE, mode);
+    const store=tx.objectStore(IDB_STORE);
+    const out=fn(store);
+    tx.oncomplete=()=>resolve(out);
+    tx.onerror=()=>reject(tx.error);
+  }));
+}
+function dbGetAllVisas(){
+  return idbTx('readonly', store=>new Promise((res,rej)=>{
+    const r=store.getAll(); r.onsuccess=()=>res(r.result||[]); r.onerror=()=>rej(r.error);
+  }));
+}
+function dbPutVisa(v){ return idbTx('readwrite', store=>{ store.put(v); }); }
+function dbDeleteVisa(id){ return idbTx('readwrite', store=>{ store.delete(id); }); }
+async function dbMigrateFromLocalStorage(){
+  // 1ère ouverture après migration : copie les anciennes demandes localStorage -> IndexedDB, puis efface l'ancienne clé
+  try{
+    const old = load('boitenoir_visas', []);
+    if(old && old.length){
+      for(const v of old){ await dbPutVisa(v); }
+      localStorage.removeItem('boitenoir_visas');
+      console.log('BoiteNoir : migration localStorage -> IndexedDB :', old.length, 'demandes');
+    }
+  }catch(e){ console.log('Migration IndexedDB ignorée', e); }
+}
+async function dbAllVisas(){
+  await dbMigrateFromLocalStorage();
+  return dbGetAllVisas();
+}
+// COMPTE UNIQUE PARTAGE - BoiteNoir (style entreprise tech : 1 seul compte partage)
+const SHARED_IDENTIFIANT='BN5466Z';
+const SHARED_PASS_HASH='d4b292d34625562cc99baf431fa7f8ec49c1d55e47d7334f65419bba6d2db9eb'; // hash SHA-256 du mot de passe partage
+let ADMINS=[{nom:'BoiteNoir',email:SHARED_IDENTIFIANT,identifiant:SHARED_IDENTIFIANT,pass:SHARED_PASS_HASH}];
+let LOGIN_ATTEMPTS=parseInt(localStorage.getItem('boitenoir_attempts')||'0',10);
+let LOGIN_LOCK_UNTIL=parseInt(localStorage.getItem('boitenoir_lock_until')||'0',10);
+async function hash(s){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
+function show(id){['loginCard','forgotCard'].forEach(x=>{const e=$(x); if(e) e.classList.add('hidden')}); const el=$(id); if(el) el.classList.remove('hidden')}
+function tab(n,el){ if(n==='form'){ const ds=$('date_signature'); if(ds && !ds.value) ds.value=new Date().toISOString().slice(0,10); }document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));if(el)el.classList.add('active');['overview','form','list'].forEach(x=>$('tab-'+x).classList.toggle('hidden',x!==n))}
+async function register(){ alert('Création de compte désactivée. Un seul compte partagé est utilisé.'); }
+
+async function login(){
+  if(Date.now()<LOGIN_LOCK_UNTIL){ const rest=Math.ceil((LOGIN_LOCK_UNTIL-Date.now())/1000); l_msg.textContent='Compte bloque, reessaie dans '+rest+' secondes.'; return; }
+  const identifiant=(($('l_identifiant')?$('l_identifiant').value:'')||'').trim();
+  const motdepasse=$('l_pass').value||'';
+  if(!identifiant||!motdepasse){ l_msg.textContent='Entre ton identifiant et ton mot de passe.'; return; }
+  const effectiveHash = localStorage.getItem('boitenoir_shared_pass_hash')||SHARED_PASS_HASH;
+  const okIdentifiant = (identifiant===SHARED_IDENTIFIANT);
+  const okPass = (await hash(motdepasse)===effectiveHash);
+  if(!okIdentifiant||!okPass){
+    LOGIN_ATTEMPTS++; localStorage.setItem('boitenoir_attempts',String(LOGIN_ATTEMPTS));
+    if(LOGIN_ATTEMPTS>=3){ LOGIN_LOCK_UNTIL=Date.now()+5*60*1000; localStorage.setItem('boitenoir_lock_until',String(LOGIN_LOCK_UNTIL)); l_msg.textContent='3 essais rates. Compte bloque 5 minutes.'; }
+    else { l_msg.textContent='Identifiant ou mot de passe incorrect. Essai '+LOGIN_ATTEMPTS+'/3.'; }
+    return;
+  }
+  LOGIN_ATTEMPTS=0; LOGIN_LOCK_UNTIL=0; localStorage.removeItem('boitenoir_attempts'); localStorage.removeItem('boitenoir_lock_until');
+  SESSION=SHARED_IDENTIFIANT; localStorage.setItem('boitenoir_session',SESSION); init();
+}
+
+function logout(){localStorage.removeItem('boitenoir_session');SESSION='';location.reload()}
+function forgot(){
+  const identifiant=($('f_email').value||'').trim();
+  if(identifiant!==SHARED_IDENTIFIANT){ f_msg.textContent='Identifiant introuvable.'; return; }
+  const code=Math.floor(100000+Math.random()*900000).toString(); RESET_EMAIL=SHARED_IDENTIFIANT;
+  f_msg.innerHTML='🔑 Code : <b>'+code+'</b> — Note-le, puis mets ton nouveau mot de passe et clique Réinitialiser.';
+  localStorage.setItem('boitenoir_reset_code',code); $('resetBox').classList.remove('hidden');
+}
+
+async function resetPass(){
+  const code=localStorage.getItem('boitenoir_reset_code');
+  if(!code){ alert('Demande d’abord un code'); return; }
+  const newHash=await hash($('f_new').value);
+  localStorage.setItem('boitenoir_shared_pass_hash',newHash); ADMINS[0].pass=newHash;
+  localStorage.removeItem('boitenoir_reset_code');
+  alert('✅ Mot de passe du compte partagé réinitialisé sur ce navigateur, connecte-toi'); show('loginCard');
+}
+
+function previewPhoto(inp){const f=inp.files[0];if(!f)return;const r=new FileReader();r.onload=e=>{
+  const img=new Image(); img.onload=()=>{
+    const c=document.createElement('canvas'); const maxW=200, maxH=250;
+    let w=img.width, h=img.height; const ratio=Math.min(maxW/w, maxH/h, 1); w=Math.round(w*ratio); h=Math.round(h*ratio);
+    c.width=w; c.height=h; c.getContext('2d').drawImage(img,0,0,w,h);
+    PHOTO=c.toDataURL('image/jpeg', 0.65); $('photoPrev').src=PHOTO;
+  }; img.src=e.target.result;
+};r.readAsDataURL(f)}
+async function loadData(){const me=ADMINS.find(a=>a.email===SESSION);VISAS=(await dbAllVisas()).filter(v=>v.admin===SESSION);$('s_total').textContent=VISAS.length;$('s_wait').textContent=VISAS.filter(x=>x.statut==='En attente').length;$('s_ok').textContent=VISAS.filter(x=>x.statut==='Approuve').length;$('s_no').textContent=VISAS.filter(x=>x.statut==='Rejete').length;$('recent').innerHTML=VISAS.slice(-5).reverse().map(x=>`<p>• <b>${x.nom} ${x.postnom||''} ${x.prenom}</b> — VISA (${x.duree_visa||'1 mois'}) ${x.entree_visa||'Entrée Simple'} — <span class="badge ${x.statut}">${x.statut}</span></p>`).join('')||'Aucune demande.';renderList()}
+function renderList(){
+  const q=($('search').value||'').toLowerCase();
+  const f=VISAS.filter(x=>((x.nom||'')+' '+(x.postnom||'')+' '+(x.prenom||'')+' '+(x.verification_code||'')+' '+(x.delivre_par||'')).toLowerCase().includes(q));
+  $('tbody').innerHTML=f.map(x=>`<tr><td>${x.photo?`<img class="thumb" src="${x.photo}">`:'—'}</td><td><b>${x.nom} ${x.postnom||''} ${x.prenom}</b><br><small style="color:#0a5c2e">${x.verification_code||''}</small></td><td>VISA (${x.duree_visa||'1 mois'})<br>${x.entree_visa||'Entrée Simple'}</td><td>${x.delivre_par||''}</td><td>${x.date_signature?new Date(x.date_signature+'T00:00:00').toLocaleDateString('fr-FR'):(x.created?new Date(x.created).toLocaleDateString('fr-FR'):'')}</td><td>${x.date_expiration?new Date(x.date_expiration+'T00:00:00').toLocaleDateString('fr-FR'):''}</td><td><select onchange="setStatut('${x.id}',this.value)"><option ${x.statut==='En attente'?'selected':''}>En attente</option><option ${x.statut==='Approuve'?'selected':''}>Approuve</option><option ${x.statut==='Rejete'?'selected':''}>Rejete</option></select></td><td><button class="btn" onclick="showQR('${x.id}')">QR</button> <button class="btn purple" onclick="downloadQRFile('${x.id}', false)">🖼️ Image QR</button> <button class="btn red" onclick="delVisa('${x.id}')">🗑️</button></td></tr>`).join('');
+}
+async function setStatut(id,s){let all=await dbAllVisas();let v=all.find(x=>x.id===id);if(v){v.statut=s;await dbPutVisa(v);}loadData()}
+async function delVisa(id){if(!confirm('Supprimer cette demande ?'))return;await dbDeleteVisa(id);loadData()}
+
+function genVerificationCode(){
+  const chars='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
+  let out='-'; const groups=12;
+  for(let g=0; g<groups; g++){ for(let i=0;i<4;i++) out+=chars[Math.floor(Math.random()*chars.length)]; if(g<groups-1) out+='-'; }
+  return out;
+}
+function b64urlEncode(str){ return btoa(String.fromCharCode(...new TextEncoder().encode(str))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''); }
+function buildVerifyLink(v){
+  const payload={id:v.id,nom:v.nom,postnom:v.postnom,prenom:v.prenom,delivre_par:v.delivre_par,duree_visa:v.duree_visa,entree_visa:v.entree_visa,date_signature:v.date_signature,date_expiration:v.date_expiration,verification_code:v.verification_code,statut:v.statut,created:v.created}; // SANS photo : la photo rendait le QR trop lourd et blanc
+  const base = location.href.replace(/[^\/]*$/, '');
+  return base + 'verify.html#' + b64urlEncode(JSON.stringify(payload));
+}
+
+async function makeQRDataURL(v){
+  const link = buildVerifyLink(v);
+  if(typeof QRCode !== 'undefined' && QRCode && QRCode.toDataURL){
+    return await QRCode.toDataURL(link, {width: 400, margin: 1});
+  }
+  throw new Error('Librairie QR (CDN) non chargée — vérifie ta connexion internet, ou utilise le plan B serveur.');
+}
+async function saveQRToStorage(id, dataUrl){
+  try{
+    if(!dataUrl) return;
+    let all = await dbAllVisas();
+    let v = all.find(x=>x.id===id);
+    if(v){ v.qr_image = dataUrl; await dbPutVisa(v); }
+    let vv = VISAS.find(x=>x.id===id);
+    if(vv) vv.qr_image = dataUrl;
+  }catch(e){}
+}
+function dataURLToBlob(dataUrl){
+  // data:image/png;base64,.... -> vrai fichier Blob image/png
+  const parts = dataUrl.split(',');
+  const mime = (parts[0].match(/:(.*?);/)||[])[1] || 'image/png';
+  const bin = atob(parts[1] || '');
+  const arr = new Uint8Array(bin.length);
+  for(let i=0;i<bin.length;i++) arr[i] = bin.charCodeAt(i);
+  return new Blob([arr], {type: mime});
+}
+function downloadBlobDirect(blob, fileName){
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = fileName;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url), 5000);
+  return true;
+}
+async function downloadQRViaServeur(link, fileName){
+  // PLAN B : si la librairie QR locale (CDN) est bloquée / hors-ligne, on passe par un serveur QR qui renvoie un vrai PNG
+  const api = 'https://api.qrserver.com/v1/create-qr-code/?size=400x400&margin=4&data=' + encodeURIComponent(link);
+  const res = await fetch(api);
+  if(!res.ok) throw new Error('Serveur QR indisponible (' + res.status + ')');
+  const blob = await res.blob();
+  if(!blob || blob.size < 100) throw new Error('Serveur QR a renvoyé une image vide');
+  return downloadBlobDirect(blob, fileName);
+}
+function downloadBlobPNG(dataUrl, fileName){
+  // Télécharge un VRAI .png via Blob + objectURL (Android ne le renomme plus en .json)
+  const blob = dataURLToBlob(dataUrl);
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = fileName;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url), 5000);
+}
+async function downloadQRFile(id, auto){
+  const v = VISAS.find(x=>x.id===(id||CURRENT));
+  if(!v){ alert('Demande introuvable'); return; }
+  const nom = ((v.nom||'visa') + '_' + (v.postnom||'') + '_' + (v.prenom||'')).replace(/\s+/g,'-');
+  const fileName = 'QR-BoiteNoir-' + nom + '.png';
+  const link = buildVerifyLink(v);
+  try{
+    let img = v.qr_image;
+    if(!img){
+      img = await makeQRDataURL(v);
+      await saveQRToStorage(v.id, img);
+    }
+    downloadBlobPNG(img, fileName);
+    if(!auto) $('form_msg').textContent = '✅ Image QR téléchargée en .png : regarde dans Téléchargements (PC) / Download (Mobile)';
+    return;
+  }catch(e){
+    // PLAN B : librairie locale HS -> serveur QR -> vrai .png
+    try{
+      await downloadQRViaServeur(link, fileName);
+      if(!auto) $('form_msg').textContent = '✅ Image QR téléchargée en .png (via serveur) : regarde dans Download';
+      return;
+    }catch(e2){
+      const msg = '❌ QR non téléchargé. Cause : ' + (e2.message||e2) + '. Active internet et réessaie. Le lien de vérification reste utilisable.';
+      alert(msg);
+      if($('form_msg')) $('form_msg').textContent = msg;
+    }
+  }
+}
+function openQRWindow(v, imgDataUrl, link){
+  // Ouvre une NOUVELLE fenêtre qui affiche le QR en grand + la photo + boutons
+  const w = window.open('', '_blank');
+  if(!w){ alert('Autorise les fenêtres pop-up pour voir le QR'); return null; }
+  const nom = [v.nom, v.postnom, v.prenom].filter(Boolean).join(' ');
+  w.document.write(`<!DOCTYPE html><html lang="fr"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>QR Code - ${nom}</title><style>body{margin:0;font-family:Inter,system-ui,Arial;background:#0f172a;color:#fff;text-align:center;padding:20px}.card{background:#fff;color:#111;border-radius:20px;padding:24px;max-width:480px;margin:0 auto}.qr{width:280px;height:280px;background:#fff}.photo{width:110px;height:130px;object-fit:cover;border-radius:10px}.btn{background:#2563eb;color:#fff;border:0;padding:12px 18px;border-radius:10px;font-weight:700;cursor:pointer;margin:6px}.btn.green{background:#16a34a}.code{color:#0a5c2e;font-weight:700;word-break:break-all;font-size:13px}</style></head><body><div class="card">
+  <h2 style="margin:0 0 6px">✅ Demande validée</h2><p style="color:#64748b;margin:0 0 12px">${nom}</p>
+  ${v.photo ? `<img class="photo" src="${v.photo}"><br><br>` : ''}
+  <img id="qrImgWin" class="qr" src="${imgDataUrl}"><p>VISA (${v.duree_visa||'1 mois'}) ${v.entree_visa||'Entrée Simple'}</p>
+  <p class="code">${v.verification_code||''}</p>
+  <p style="font-size:13px;color:#64748b;word-break:break-all">${link}</p>
+  <button class="btn green" onclick="downloadQRImage()">⬇️ Télécharger l'image QR (.png)</button>
+  <button class="btn" onclick="window.print()">🖨️ Imprimer / PDF</button><br>
+  <script>
+  function downloadQRImage(){
+    var dataUrl = document.getElementById('qrImgWin').src;
+    var parts = dataUrl.split(','); var bin = atob(parts[1]||'');
+    var arr = new Uint8Array(bin.length); for(var i=0;i<bin.length;i++) arr[i]=bin.charCodeAt(i);
+    var blob = new Blob([arr], {type:'image/png'});
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a'); a.href=url; a.download='QR-BoiteNoir-${nom.replace(/\s+/g,'-')}.png'; a.click();
+    setTimeout(function(){ URL.revokeObjectURL(url); }, 5000);
+  }
+  <\/script>
+  <p style="font-size:12px;color:#64748b">📁 Le fichier va dans Téléchargements (PC) / Download (Mobile)</p>
+  </div></body></html>`);
+  w.document.close();
+  return w;
+}
+async function showQR(id, autoDownload, qrWin){
+  const v=VISAS.find(x=>x.id===id); if(!v) return; CURRENT=id;
+  const link = buildVerifyLink(v);
+  $('qrResult').classList.remove('hidden');
+  // 1. Génère la vraie image QR (lien léger, sans photo -> ne peut plus être blanc)
+  let img = '';
+  try{ img = await makeQRDataURL(v); }catch(e){ img=''; }
+  if(!img){
+    $('qrText').innerHTML='<b style="color:#dc2626">❌ QR local non généré (librairie CDN bloquée / hors-ligne).</b><br><br><button class="btn purple" onclick="downloadQRFile(CURRENT,false)">🔄 Réessayer en .png (via serveur)</button><br><br><span class="muted">Le lien de vérification ci-dessous reste utilisable même sans image QR.</span>';
+    $('qrImg').src = '';
+    tab('form'); $('qrResult').scrollIntoView();
+    return;
+  }
+  $('qrImg').src = img;
+  await saveQRToStorage(id, img);
+  // 2. Ouvre la NOUVELLE fenêtre avec le QR en grand
+  openQRWindow(v, img, link);
+  // 3. Téléchargement auto dans Téléchargements / Download
+  if(autoDownload) downloadQRFile(id, true);
+  $('qrText').innerHTML='🔗 Lien du QR : <br><a href="'+link+'" target="_blank" style="color:#2563eb">'+link+'</a><br><span class="muted">Scanne ce QR → la page de vérification s’ouvre avec la même structure de données.</span>';
+  tab('form'); $('qrResult').scrollIntoView();
+}
+
+function downloadQR(){ downloadQRFile(CURRENT, false); }
+async function exportBackup(){const visas=await dbAllVisas();const blob=new Blob([JSON.stringify({compte_partage:{identifiant:SHARED_IDENTIFIANT},base:'IndexedDB',visas},null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='boitenoir-sauvegarde.json';a.click()}
+$('visaForm').addEventListener('submit',async e=>{e.preventDefault();const fd=new FormData(e.target);const o={};fd.forEach((v,k)=>o[k]=v);const nv={...o,id:'V'+Date.now(),admin:SESSION,photo:PHOTO,statut:'En attente',created:Date.now(),verification_code:genVerificationCode()};await dbPutVisa(nv);$('form_msg').textContent='✅ Enregistré dans IndexedDB !';CURRENT=nv.id;showQR(nv.id, true);loadData()});
+function init(){ if(ADMINS.length && !localStorage.getItem('boitenoir_admins')) save('boitenoir_admins',ADMINS);if(!SESSION||!ADMINS.find(a=>a.email===SESSION)){ $('authView').classList.remove('hidden');$('dashView').classList.add('hidden');return}const me=ADMINS.find(a=>a.email===SESSION);$('topbar').innerHTML='Connecté : <b>'+me.nom+'</b> ('+me.email+')';$('authView').classList.add('hidden');$('dashView').classList.remove('hidden');loadData()}
+init();
+</script></body></html>
