@@ -1,0 +1,24 @@
+<!DOCTYPE html><html lang="fr"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>BoiteNoir — Vérification</title><style>*{box-sizing:border-box}body{margin:0;font-family:Inter,system-ui,Arial;background:#0f172a}header{background:#0f172a;color:#fff;padding:14px 20px}header b{font-size:22px}.wrap{max-width:760px;margin:0 auto;padding:18px}.card{background:#fff;border-radius:16px;padding:22px;box-shadow:0 8px 30px rgba(0,0,0,.08);margin-bottom:16px}.btn{background:#2563eb;color:#fff;border:0;padding:11px 16px;border-radius:10px;cursor:pointer;font-weight:700}.btn.green{background:#16a34a}.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media(max-width:640px){.grid{grid-template-columns:1fr}}label{font-size:12px;font-weight:700;color:#64748b;text-transform:uppercase}p{margin:4px 0 0;font-size:16px}img.photo{width:150px;height:170px;object-fit:cover;border-radius:12px;border:1px solid #e2e8f0}.badge{padding:5px 12px;border-radius:999px;font-size:13px;font-weight:700}.badge.En{background:#fef9c3}.badge.Approuve{background:#dcfce7}.badge.Rejete{background:#fee2e2}.muted{color:#64748b;font-size:13px}@media print{header,.no-print{display:none!important}.wrap{max-width:100%}}</style></head><body>
+<header><b>BoiteNoir ✈️ — Vérification de demande</b></header>
+<div class="wrap">
+<div class="card" id="ok">
+<div style="display:flex;gap:18px;flex-wrap:wrap;align-items:flex-start"><img id="v_photo" class="photo" alt="Photo"><div><h2 id="v_nom" style="margin:0"></h2><p class="muted" id="v_id"></p><p style="margin-top:10px"><span id="v_statut" class="badge En">En attente</span></p></div></div><hr style="border:0;border-top:1px solid #e2e8f0;margin:16px 0">
+<div class="grid" id="v_fields"></div>
+<div class="no-print" style="margin-top:18px;display:flex;gap:10px;flex-wrap:wrap"><button class="btn green" onclick="window.print()">🖨️ Imprimer / PDF</button><button class="btn" onclick="location.href='index.html'">← Retour BoiteNoir</button></div>
+<p class="muted" style="margin-top:12px">Page générée par le QR Code BoiteNoir — même structure de données que la fiche enregistrée. Le lien du QR contient toutes les données, aucun serveur nécessaire.</p>
+</div>
+<div class="card hidden" id="err"><h2>❌ Lien invalide</h2><p>Ce QR ne contient pas de données BoiteNoir valides.</p></div>
+</div>
+<script>
+function b64urlDecode(s){ s=s.replace(/-/g,'+').replace(/_/g,'/'); while(s.length%4) s+='='; const bin=atob(s); const bytes=new Uint8Array(bin.length); for(let i=0;i<bin.length;i++) bytes[i]=bin.charCodeAt(i); return new TextDecoder().decode(bytes); }
+try{
+  const raw=location.hash.slice(1); if(!raw) throw new Error('no hash');
+  const v=JSON.parse(b64urlDecode(raw));
+  const fields=[['Nom',v.nom],['Post-nom',v.postnom],['Prénom',v.prenom],['Date de naissance',v.date_naissance],['Lieu de naissance',v.lieu_naissance],['Sexe',v.sexe],['Nationalité',v.nationalite],['N° Passeport',v.numero_passeport],['Type de visa',v.type_visa],['Motif',v.motif],['Date départ',v.date_depart],['Date retour',v.date_retour],['Téléphone',v.telephone],['Email',v.email],['Adresse',v.adresse],['Date d’enregistrement',v.created?new Date(v.created).toLocaleString('fr-FR'):'']];
+  document.getElementById('v_nom').textContent=(v.nom||'')+' '+(v.postnom||'')+' '+(v.prenom||'');
+  document.getElementById('v_id').textContent='Demande : '+(v.id||'');
+  const st=document.getElementById('v_statut'); st.textContent=v.statut||'En attente'; st.className='badge '+(v.statut||'En');
+  if(v.photo) document.getElementById('v_photo').src=v.photo; else document.getElementById('v_photo').style.display='none';
+  document.getElementById('v_fields').innerHTML=fields.map(f=>'<div><label>'+f[0]+'</label><p>'+(f[1]||'—')+'</p></div>').join('');
+}catch(e){ document.getElementById('ok').classList.add('hidden'); document.getElementById('err').classList.remove('hidden'); }
+</script></body></html>
